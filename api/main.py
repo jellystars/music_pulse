@@ -43,7 +43,7 @@ def get_date_filter(range: str):
         return None
 
 @app.get("/stats/top-artists")
-def get_top_artists(limit: int = 10, range: str = "alltime", db: Session = Depends(get_db)):
+def get_top_artists(limit: int = 15, range: str = "alltime", db: Session = Depends(get_db)):
     since = get_date_filter(range)
     query = (
         db.query(
