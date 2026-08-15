@@ -19,7 +19,7 @@ def run_pipeline():
     try:
         # extract
         logger.info("extracting from Last.fm...")
-        raw = extract_all_tracks(max_pages=10)
+        raw = extract_all_tracks(max_pages=5)
 
         # transform
         logger.info("transforming tracks...")

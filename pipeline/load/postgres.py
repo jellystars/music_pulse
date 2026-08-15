@@ -1,5 +1,5 @@
 from sqlalchemy.orm import Session
-from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy.dialects.postgresql import insert as pg_insert
 from database.models import DimArtist, DimTrack, DimDate, FactListen, AggDailyStat
 from datetime import datetime
 
@@ -90,15 +90,11 @@ def compute_daily_aggregates(db: Session) -> int:
 
 
 def load_tracks(db: Session, transformed_tracks: list[dict]) -> dict:
-    """
-    Main load function — takes transformed track records and
-    writes them to all star schema tables.
-    Returns a summary of what was loaded.
-    """
-    inserted  = 0
-    skipped   = 0
+    inserted = 0
+    skipped  = 0
+    batch_size = 100
 
-    for record in transformed_tracks:
+    for i, record in enumerate(transformed_tracks):
         artist = upsert_artist(db, record["artist"], record["artist_mbid"])
         track  = upsert_track(db, record["title"], artist.artist_id, record["track_mbid"])
         date   = upsert_date(db, record["date_record"])
@@ -116,11 +112,12 @@ def load_tracks(db: Session, transformed_tracks: list[dict]) -> dict:
         else:
             skipped += 1
 
+        # commit every 100 records instead of all at once at the end
+        if (i + 1) % batch_size == 0:
+            db.commit()
+            print(f"  loaded {i + 1}/{len(transformed_tracks)}")
+
     agg_rows = compute_daily_aggregates(db)
     db.commit()
 
-    return {
-        "inserted":   inserted,
-        "skipped":    skipped,
-        "agg_rows":   agg_rows,
-    }
+    return {"inserted": inserted, "skipped": skipped, "agg_rows": agg_rows}

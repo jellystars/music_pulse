@@ -161,7 +161,6 @@ export default function MusicPulseDashboard() {
       <div className="mp-topbar">
         <div>
           <h1 className="mp-title">hiiii !! ₍₍⚞(˶ˆᗜˆ˵)⚟⁾⁾</h1>
-          <div className="mp-title-sub">here's what you've been listening to:</div>
         </div>
         <div className="mp-topbar-right">
           <div className="mp-dropdown">
